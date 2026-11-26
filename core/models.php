@@ -29,6 +29,19 @@ function getTrainers($pdo) {
             ORDER BY t.trainer_id DESC";
     return $pdo->query($sql)->fetchAll();
 }
+function searchTrainers($pdo, $q) {
+    $sql = "SELECT t.*, a.username AS added_by_name, u.username AS updated_by_name,
+                   (SELECT COUNT(*) FROM clients c WHERE c.trainer_id = t.trainer_id) AS client_count
+            FROM trainers t
+            LEFT JOIN users a ON a.user_id = t.added_by
+            LEFT JOIN users u ON u.user_id = t.updated_by
+            WHERE CONCAT(t.first_name,' ',t.last_name) LIKE ?
+               OR t.email LIKE ? OR t.phone_number LIKE ? OR t.specialty LIKE ?
+            ORDER BY t.trainer_id DESC";
+    $s = $pdo->prepare($sql);
+    $s->execute(array_fill(0, 4, '%' . $q . '%'));
+    return $s->fetchAll();
+}
 function getTrainer($pdo, $id) {
     $s = $pdo->prepare("SELECT * FROM trainers WHERE trainer_id=?");
     $s->execute([$id]);
@@ -60,6 +73,21 @@ function getClients($pdo) {
             LEFT JOIN users u ON u.user_id = c.updated_by
             ORDER BY c.client_id DESC";
     return $pdo->query($sql)->fetchAll();
+}
+function searchClients($pdo, $q) {
+    $sql = "SELECT c.*, CONCAT(t.first_name,' ',t.last_name) AS trainer_name,
+                   a.username AS added_by_name, u.username AS updated_by_name
+            FROM clients c
+            JOIN trainers t ON t.trainer_id = c.trainer_id
+            LEFT JOIN users a ON a.user_id = c.added_by
+            LEFT JOIN users u ON u.user_id = c.updated_by
+            WHERE CONCAT(c.first_name,' ',c.last_name) LIKE ?
+               OR c.phone_number LIKE ? OR c.membership_type LIKE ?
+               OR CONCAT(t.first_name,' ',t.last_name) LIKE ?
+            ORDER BY c.client_id DESC";
+    $s = $pdo->prepare($sql);
+    $s->execute(array_fill(0, 4, '%' . $q . '%'));
+    return $s->fetchAll();
 }
 function getClient($pdo, $id) {
     $s = $pdo->prepare("SELECT * FROM clients WHERE client_id=?");

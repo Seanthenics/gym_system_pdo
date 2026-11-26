@@ -40,3 +40,8 @@ td.actions{display:flex;gap:6px}td.actions form{margin:0}
 .auth-card h1{font-size:30px;line-height:1.05;margin:0 0 6px}
 .auth-card h2{margin:0 0 16px;color:#586577}
 .auth-card .btn{width:100%}
+
+/* search bar */
+.search{display:flex;gap:8px;margin-bottom:10px}
+.search input{margin-top:0;flex:1}
+.found{margin:0 0 10px;color:#586577}

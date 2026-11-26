@@ -5,6 +5,10 @@ requireLogin();                         // not logged in -> redirected to login.
 
 $trainers = getTrainers($pdo);
 $clients  = getClients($pdo);
+$qT = trim($_GET['q_trainer'] ?? '');   // trainer search text
+$qC = trim($_GET['q_client'] ?? '');    // client search text
+$trainerRows = $qT !== '' ? searchTrainers($pdo, $qT) : $trainers;
+$clientRows  = $qC !== '' ? searchClients($pdo, $qC)  : $clients;
 $editTrainer = isset($_GET['edit_trainer']) ? getTrainer($pdo, (int)$_GET['edit_trainer']) : null;
 $editClient  = isset($_GET['edit_client'])  ? getClient($pdo, (int)$_GET['edit_client'])   : null;
 $flash = $_SESSION['flash'] ?? ''; unset($_SESSION['flash']);
@@ -53,12 +57,19 @@ $memberships = ['Basic','Standard','Premium'];
       <?php if ($editTrainer): ?><a class="btn ghost" href="index.php#trainers">Cancel</a><?php endif; ?>
     </form>
 
+    <div>
+    <form class="search" method="get" action="index.php#trainers">
+      <input type="search" name="q_trainer" placeholder="Search trainers by name, email, phone or specialty" value="<?= h($qT) ?>">
+      <button class="btn">Search</button>
+      <?php if ($qT !== ''): ?><a class="btn ghost" href="index.php#trainers">Clear</a><?php endif; ?>
+    </form>
+    <?php if ($qT !== ''): ?><p class="found"><?= count($trainerRows) ?> trainer(s) found for "<b><?= h($qT) ?></b>"</p><?php endif; ?>
     <div class="tablewrap">
       <table>
         <tr><th>ID</th><th>Name</th><th>Email</th><th>Phone</th><th>Specialty</th><th>Clients</th>
             <th>Added by</th><th>Date added</th><th>Last updated by</th><th>Last updated</th><th>Actions</th></tr>
-        <?php if (!$trainers): ?><tr><td colspan="11" class="empty">No trainers yet. Use the form to add your first trainer.</td></tr><?php endif; ?>
-        <?php foreach ($trainers as $t): ?>
+        <?php if (!$trainerRows): ?><tr><td colspan="11" class="empty"><?= $qT !== '' ? 'No trainer matches your search.' : 'No trainers yet. Use the form to add your first trainer.' ?></td></tr><?php endif; ?>
+        <?php foreach ($trainerRows as $t): ?>
         <tr>
           <td><?= $t['trainer_id'] ?></td>
           <td><?= h($t['first_name'].' '.$t['last_name']) ?></td>
@@ -78,6 +89,7 @@ $memberships = ['Basic','Standard','Premium'];
         </tr>
         <?php endforeach; ?>
       </table>
+    </div>
     </div>
   </div>
 </section>
@@ -120,12 +132,19 @@ $memberships = ['Basic','Standard','Premium'];
       <?php if ($editClient): ?><a class="btn ghost" href="index.php#clients">Cancel</a><?php endif; ?>
     </form>
 
+    <div>
+    <form class="search" method="get" action="index.php#clients">
+      <input type="search" name="q_client" placeholder="Search clients by name, phone, membership or trainer" value="<?= h($qC) ?>">
+      <button class="btn">Search</button>
+      <?php if ($qC !== ''): ?><a class="btn ghost" href="index.php#clients">Clear</a><?php endif; ?>
+    </form>
+    <?php if ($qC !== ''): ?><p class="found"><?= count($clientRows) ?> client(s) found for "<b><?= h($qC) ?></b>"</p><?php endif; ?>
     <div class="tablewrap">
       <table>
         <tr><th>ID</th><th>Name</th><th>Trainer</th><th>Age</th><th>Phone</th><th>Membership</th>
             <th>Added by</th><th>Date added</th><th>Last updated by</th><th>Last updated</th><th>Actions</th></tr>
-        <?php if (!$clients): ?><tr><td colspan="11" class="empty">No clients yet.</td></tr><?php endif; ?>
-        <?php foreach ($clients as $c): ?>
+        <?php if (!$clientRows): ?><tr><td colspan="11" class="empty"><?= $qC !== '' ? 'No client matches your search.' : 'No clients yet.' ?></td></tr><?php endif; ?>
+        <?php foreach ($clientRows as $c): ?>
         <tr>
           <td><?= $c['client_id'] ?></td>
           <td><?= h($c['first_name'].' '.$c['last_name']) ?></td>
@@ -145,6 +164,7 @@ $memberships = ['Basic','Standard','Premium'];
         </tr>
         <?php endforeach; ?>
       </table>
+    </div>
     </div>
   </div>
 </section>
